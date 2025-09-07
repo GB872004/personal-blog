@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Blog</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+    }
+    header {
+      background: #333;
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem;
+      background: #fff;
+    }
+    .controls button, .controls input {
+      padding: 0.5rem 1rem;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .controls input {
+      flex: 1;
+      min-width: 200px;
+    }
+    .blog-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      padding: 1.5rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+    .card-content {
+      padding: 1rem;
+      flex: 1;
+    }
+    .card-content h3 {
+      margin: 0 0 0.5rem;
+    }
+    .card-content p {
+      color: #555;
+      font-size: 0.9rem;
+    }
+    .card-content small {
+      color: #999;
+    }
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .pagination button {
+      padding: 0.5rem 1rem;
+      border: 1px solid #ccc;
+      background: #fff;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .pagination button.active {
+      background: #333;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My Personal Blog</h1>
+  </header>
+
+  <div class="controls">
+    <button onclick="filterPosts('all')">All</button>
+    <button onclick="filterPosts('Tech')">Tech</button>
+    <button onclick="filterPosts('Travel')">Travel</button>
+    <button onclick="filterPosts('Food')">Food</button>
+    <input type="text" id="search" placeholder="Search posts..." onkeyup="searchPosts()" />
+  </div>
+
+  <div class="blog-container" id="blogContainer"></div>
+
+  <div class="pagination" id="pagination"></div>
+
+  <script>
+    const posts = [
+      { title: "Latest Tech Trends", category: "Tech", date: "2025-09-01", image: "https://via.placeholder.com/400x200", description: "Exploring the latest advancements in AI, blockchain, and cloud computing." },
+      { title: "Traveling to Japan", category: "Travel", date: "2025-08-20", image: "https://via.placeholder.com/400x200", description: "A journey through Japan’s culture, food, and traditions." },
+      { title: "Healthy Food Habits", category: "Food", date: "2025-08-15", image: "https://via.placeholder.com/400x200", description: "Tips and recipes for maintaining a healthy lifestyle." },
+      { title: "Future of Smartphones", category: "Tech", date: "2025-07-10", image: "https://via.placeholder.com/400x200", description: "How smartphones are evolving with foldable screens and AI integration." },
+      { title: "Backpacking in Europe", category: "Travel", date: "2025-07-05", image: "https://via.placeholder.com/400x200", description: "An affordable way to see Europe’s most iconic cities." },
+      { title: "Delicious Street Food", category: "Food", date: "2025-06-25", image: "https://via.placeholder.com/400x200", description: "Exploring street food cultures around the world." },
+    ];
+
+    let filteredPosts = posts;
+    let currentPage = 1;
+    const postsPerPage = 3;
+
+    function displayPosts() {
+      const container = document.getElementById('blogContainer');
+      container.innerHTML = '';
+
+      const start = (currentPage - 1) * postsPerPage;
+      const end = start + postsPerPage;
+      const paginatedPosts = filteredPosts.slice(start, end);
+
+      paginatedPosts.forEach(post => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${post.image}" alt="${post.title}" />
+          <div class="card-content">
+            <h3>${post.title}</h3>
+            <small>${post.date} | ${post.category}</small>
+            <p>${post.description}</p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      displayPagination();
+    }
+
+    function filterPosts(category) {
+      if (category === 'all') {
+        filteredPosts = posts;
+      } else {
+        filteredPosts = posts.filter(post => post.category === category);
+      }
+      currentPage = 1;
+      displayPosts();
+    }
+
+    function searchPosts() {
+      const keyword = document.getElementById('search').value.toLowerCase();
+      filteredPosts = posts.filter(post => post.title.toLowerCase().includes(keyword));
+      currentPage = 1;
+      displayPosts();
+    }
+
+    function displayPagination() {
+      const pagination = document.getElementById('pagination');
+      pagination.innerHTML = '';
+
+      const pageCount = Math.ceil(filteredPosts.length / postsPerPage);
+      for (let i = 1; i <= pageCount; i++) {
+        const btn = document.createElement('button');
+        btn.innerText = i;
+        if (i === currentPage) btn.classList.add('active');
+        btn.onclick = () => {
+          currentPage = i;
+          displayPosts();
+        };
+        pagination.appendChild(btn);
+      }
+    }
+
+    // Initial render
+    displayPosts();
+  </script>
+</body>
+</html>
